@@ -1,0 +1,290 @@
+/* The recording view uses the same working page at readable video dimensions. */
+body.presentation {
+  padding: 0 72px;
+  font-size: 24px;
+}
+.presentation .masthead {
+  height: 80px;
+  min-height: 80px;
+}
+.presentation .masthead nav {
+  display: none;
+}
+.presentation .wordmark {
+  font-size: 36px;
+}
+.presentation main > * {
+  display: none;
+}
+.presentation main > .presentation-active {
+  display: block;
+}
+.presentation[data-presentation="explore"] #explore {
+  display: block;
+  padding: 20px 0 22px;
+}
+.presentation[data-presentation="explore"] .workbench {
+  display: grid;
+  padding-top: 20px;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 40px;
+}
+.presentation h1 {
+  font-size: 66px;
+  margin: 0 0 5px;
+}
+.presentation .subtitle {
+  font-size: 30px;
+  margin: 0;
+}
+.presentation .tour-bar,
+.presentation .device-help,
+.presentation #device-status {
+  display: none;
+}
+.presentation .device {
+  height: 680px;
+}
+.presentation .device-controls {
+  padding-top: 8px;
+}
+.presentation .device-controls button {
+  font-size: 20px;
+}
+.presentation .inspector {
+  padding-left: 30px;
+}
+.presentation .inspector h2 {
+  font-size: 45px;
+}
+.presentation .tabs button,
+.presentation .pipeline button {
+  font-size: 21px;
+}
+.presentation .pipeline {
+  margin: 22px 0;
+}
+.presentation .stage-copy {
+  font-size: 23px;
+  line-height: 1.55;
+  min-height: 120px;
+}
+.presentation #stage-heading {
+  font-size: 36px;
+}
+.presentation .context-sources {
+  display: none;
+}
+.presentation .scope canvas {
+  height: 140px;
+}
+.presentation .scope-stats,
+.presentation .scope-bottom {
+  font-size: 15px;
+}
+.presentation .sample-buttons button {
+  font-size: 21px;
+}
+.presentation .sound-controls,
+.presentation .word-bank,
+.presentation .volume {
+  display: none;
+}
+.presentation .code-header {
+  font-size: 16px;
+}
+.presentation pre {
+  font-size: 19px;
+  height: 270px;
+}
+.presentation .code-note {
+  font-size: 15px;
+}
+.presentation .lesson {
+  border: 0;
+  padding: 35px 0;
+}
+.presentation .lesson h2 {
+  font-size: 68px;
+}
+.presentation .lesson-heading {
+  margin-bottom: 40px;
+}
+.presentation .lesson-kicker {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+.presentation .lesson-columns {
+  grid-template-columns: 1fr 1.15fr;
+  gap: 80px;
+}
+.presentation .lesson p {
+  font-size: 27px;
+  line-height: 1.55;
+}
+.presentation .lesson .small-note {
+  font-size: 20px;
+}
+.presentation .comparison {
+  grid-template-columns: 1fr;
+}
+.presentation .comparison h3 {
+  font-size: 35px;
+}
+.presentation .comparison canvas {
+  height: 125px;
+}
+.presentation .comparison button,
+.presentation .speaker-lab button {
+  font-size: 22px;
+}
+.presentation .comparison .small-note {
+  font-size: 18px;
+}
+.presentation .equation {
+  font-size: 22px;
+}
+.presentation .frame-lab label {
+  font-size: 25px;
+}
+.presentation .frame-lab output {
+  font-size: 20px;
+}
+.presentation .frame-lab canvas {
+  height: 240px;
+}
+.presentation .frame-fields span,
+.presentation .frame-fields small {
+  font-size: 18px;
+}
+.presentation .frame-fields strong {
+  font-size: 32px;
+}
+.presentation .hardware-flow {
+  font-size: 31px;
+  margin: 22px 0;
+}
+.presentation .hardware-flow small {
+  font-size: 19px;
+}
+.presentation .chip-grid {
+  gap: 10px 40px;
+}
+.presentation .chip-detail {
+  grid-template-columns: 230px 1fr;
+  gap: 28px;
+  padding: 22px 0;
+}
+.presentation .chip-package {
+  min-height: 185px;
+  padding: 20px;
+}
+.presentation .chip-package strong {
+  font-size: 22px !important;
+}
+.presentation .chip-package small {
+  font-size: 15px;
+}
+.presentation .chip-detail > span > strong {
+  font-size: 26px;
+}
+.presentation .chip-detail > span > span {
+  font-size: 22px;
+  line-height: 1.5;
+}
+.presentation .hardware-note {
+  font-size: 20px !important;
+  margin: 15px 0;
+}
+.presentation .gate-lab {
+  padding: 32px;
+}
+.presentation .gate-inputs button {
+  font-size: 20px;
+}
+.presentation .gate-inputs strong {
+  font-size: 36px;
+}
+.presentation .gate-block {
+  font-size: 24px;
+  padding: 22px;
+}
+.presentation .gate-block output {
+  font-size: 26px;
+}
+.presentation .gate-block small {
+  font-size: 19px;
+}
+.presentation .truth-table {
+  display: none;
+}
+.presentation .gate-lab .adder-result {
+  font-size: 35px;
+}
+.presentation .register-bits > span {
+  font-size: 30px;
+  padding: 16px 2px;
+}
+.presentation .register-bits small {
+  font-size: 16px;
+}
+.presentation .register-controls button {
+  font-size: 21px;
+}
+.presentation .register-lab pre {
+  font-size: 23px;
+  height: auto;
+}
+.presentation .speaker-lab canvas {
+  margin-top: 25px;
+}
+.presentation .speaker-lab .small-note {
+  font-size: 18px;
+}
+.presentation .recording-link {
+  position: fixed;
+  bottom: 24px;
+  right: 72px;
+  font: 20px "DM Sans";
+  color: var(--muted);
+}
+body.presentation {
+  height: 100vh;
+  overflow: hidden;
+}
+.presentation .masthead {
+  max-width: none;
+  margin: 0;
+}
+.presentation main {
+  position: absolute;
+  top: 80px;
+  left: 72px;
+  right: 72px;
+  bottom: 70px;
+  max-width: none;
+  margin: 0;
+}
+.presentation .stage-copy {
+  font-size: 27px;
+}
+.presentation .lesson p {
+  font-size: 28px;
+}
+body.presentation {
+  position: fixed;
+  inset: 0;
+}
+.presentation .device {
+  height: 620px;
+}
+.presentation #stage-copy {
+  min-height: 0;
+}
+.presentation #code-panel pre {
+  height: 230px;
+}
+.presentation:has(#code-panel:not([hidden])) .sample-buttons,
+.presentation .code-note {
+  display: none;
+}

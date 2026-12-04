@@ -1,0 +1,100 @@
+<main class="instrument">
+  <header class="heading">
+    <div>
+      <p>Texas Instruments · 1978</p>
+      <h1>Speak &amp; Spell</h1>
+    </div>
+    <div class="header-actions">
+      <button class="guide-start" disabled>Follow HOUSE →</button>
+      <div class="engine" aria-live="polite">
+        <i></i><span>Connecting to Renode</span>
+      </div>
+    </div>
+  </header>
+  <div class="workarea">
+    <section class="stage" aria-label="Hardware viewport">
+      <div class="views" aria-label="Model views">
+        <button data-mode="board" aria-pressed="true">Circuit board</button
+        ><button data-mode="exploded" aria-pressed="false">Exploded</button
+        ><button data-mode="case" aria-pressed="false">Assembled</button
+        ><button data-mode="photo" aria-pressed="false">Original photo</button>
+      </div>
+      <div class="canvas"></div>
+      <div class="photograph" hidden>
+        <div class="photo-views">
+          <button data-photo="inside">Inside the case</button
+          ><button data-photo="boards">Boards</button
+          ><button data-photo="chips">Chip close-up</button>
+        </div>
+        <img
+          alt="1978 Speak & Spell disassembled, showing the power board, logic board, display and keyboard assemblies"
+        />
+        <a
+          class="credit"
+          href="https://www.bigmessowires.com/2013/09/05/inside-vintage-electronic-toys-%E2%80%93-how-speak-spell-works/"
+          target="_blank"
+          rel="noopener"
+          >Original teardown by Steve Chamberlin ↗</a
+        >
+      </div>
+      <section class="guide" aria-live="polite" hidden>
+        <div>
+          <strong class="guide-title"></strong><span class="guide-count"></span>
+        </div>
+        <p class="guide-caption"></p>
+        <div class="guide-actions">
+          <button data-guide="prev">Back</button
+          ><button data-guide="next">Next →</button
+          ><button data-guide="close">Exit walkthrough</button>
+        </div>
+      </section>
+      <div class="viewport-tools">
+        <span class="gesture">Drag to orbit · scroll to zoom</span>
+        <div>
+          <button data-zoom="in" aria-label="Zoom in">+</button
+          ><button data-zoom="out" aria-label="Zoom out">−</button
+          ><button data-fit>Fit view</button>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <label for="component">Inspect component</label
+      ><select id="component"></select>
+      <h2 class="part-name"></h2>
+      <p class="role"></p>
+      <p class="description"></p>
+      <section class="inside">
+        <h3 class="inside-heading"></h3>
+        <div class="inside-visual"></div>
+        <div class="readouts"></div>
+      </section>
+      <section>
+        <h3>Connections</h3>
+        <div class="connections"></div>
+        <p class="net-detail"></p>
+      </section>
+      <p class="fidelity">
+        Component positions and wire routes are schematic. The controller runs a
+        diagnostic program with newly encoded speech.
+      </p>
+      <a
+        class="source"
+        href="https://seanriddle.com/speakandspell.html"
+        target="_blank"
+        rel="noopener"
+        >Original chip photographs ↗</a
+      >
+    </aside>
+  </div>
+  <footer>
+    <div class="actions">
+      <button data-action="step" disabled>Step frame</button
+      ><button data-action="cpu" disabled>Step CPU</button
+      ><button data-action="play" disabled>Hear HOUSE</button
+      ><button data-action="reset" disabled>Restart</button
+      ><button data-action="refresh">Read state</button>
+    </div>
+    <output class="stamp"></output>
+  </footer>
+  <p class="error" role="alert" hidden></p>
+</main>

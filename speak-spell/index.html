@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Speaking in silicon — Inside the Speak & Spell</title>
+    <meta
+      name="description"
+      content="Play a 3D Speak & Spell and explore its real LPC speech synthesis, from speech ROM to the ten-stage lattice filter."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect x='5' y='2' width='40' height='46' rx='8' fill='%23d94720'/%3E%3Crect x='12' y='9' width='26' height='7' rx='3' fill='%23f7f1e7'/%3E%3Cpath d='M13 25h24v15H13z' fill='%23ffe13e'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-row">
+        <a class="wordmark" href="#explore">Speaking in silicon</a>
+        <nav aria-label="Sections">
+          <a href="#explore">Play</a><a href="#memory">How it works</a
+          ><a href="#sources">Sources</a>
+        </nav>
+      </div>
+      <div class="tour-bar" aria-label="Story playback">
+        <button class="primary" id="tour" disabled>
+          <span class="play-icon">▶</span>
+          <span id="tour-label">Loading the voice…</span>
+        </button>
+        <div class="story-position">
+          <div>
+            <span id="story-chapter">From voice to silicon</span
+            ><output id="story-time">0:00</output>
+          </div>
+          <progress
+            id="story-progress"
+            max="88.27"
+            value="0"
+            aria-label="Overall story progress"
+          ></progress>
+        </div>
+        <button class="quiet" id="end-tour" hidden>Restart</button>
+      </div>
+    </header>
+    <main>
+      <section class="intro" id="explore">
+        <h1>How a toy found its voice.</h1>
+        <p class="subtitle">Texas Instruments Speak &amp; Spell, 1978</p>
+        <a class="budget-teaser" href="#resources">32 KiB of speech · 72 bytes of working RAM · See the tiny computer ↓</a>
+      </section>
+      <section class="workbench" aria-label="Interactive Speak and Spell">
+        <div class="device-column">
+          <div class="device" id="device">
+            <div class="loading">Building the little machine…</div>
+          </div>
+          <div class="device-controls"><button id="try-spelling">Spell a word</button>
+            <button id="reset-view">Reset view</button
+            ><button id="open-case" aria-pressed="false">Open the case</button>
+          </div>
+          <p class="device-help">
+            Press a key. Hear the circuit work. <span>Drag to rotate.</span>
+          </p>
+          <p id="device-status" role="status">
+            Letter mode · your keyboard works, too.
+          </p>
+        </div>
+        
+<aside class="listening-lab" id="listen" aria-labelledby="listen-title">
+<form id="phrase-form" class="phrase-form">
+<label for="phrase-input">Make it say something.</label>
+<div><input id="phrase-input" name="phrase" type="text" maxlength="240" placeholder="A letter, your name, a phrase…" value="Hello, human." required aria-describedby="phrase-note phrase-result"><button id="phrase-play" type="submit">▶ Speak</button></div>
+<p id="phrase-note" class="small-note">English text → LPC sound. A modern extension; the original toy had a fixed vocabulary.</p>
+<output id="phrase-result" aria-live="polite"></output>
+</form>
+<h2 id="listen-title">Try the sounds.</h2>
+<p class="sound-bank-note">English vowels · accents vary</p>
+<div class="listen-buttons sound-bank" aria-label="Vowel sounds"><button data-example="vowel" aria-pressed="true" aria-label="ee, as in see">ee<span>see</span></button><button data-example="ih" aria-pressed="false" aria-label="ih, as in sit">ih<span>sit</span></button><button data-example="eh" aria-pressed="false" aria-label="eh, as in bed">eh<span>bed</span></button><button data-example="ae" aria-pressed="false" aria-label="a, as in cat">a<span>cat</span></button><button data-example="ah" aria-pressed="false" aria-label="ah, as in father">ah<span>father</span></button><button data-example="aw" aria-pressed="false" aria-label="aw, as in saw">aw<span>saw</span></button><button data-example="shortoo" aria-pressed="false" aria-label="oo, as in book">oo<span>book</span></button><button data-example="oo" aria-pressed="false" aria-label="oo, as in food">oo<span>food</span></button><button data-example="uh" aria-pressed="false" aria-label="uh, as in cup">uh<span>cup</span></button><button data-example="schwa" aria-pressed="false" aria-label="ə, as in about">ə<span>about</span></button><button data-example="er" aria-pressed="false" aria-label="er, as in bird">er<span>bird</span></button><button data-example="ay" aria-pressed="false" aria-label="ay, as in day">ay<span>day</span></button><button data-example="eye" aria-pressed="false" aria-label="eye, as in my">eye<span>my</span></button><button data-example="oy" aria-pressed="false" aria-label="oy, as in boy">oy<span>boy</span></button><button data-example="oh" aria-pressed="false" aria-label="oh, as in go">oh<span>go</span></button><button data-example="ow" aria-pressed="false" aria-label="ow, as in now">ow<span>now</span></button></div>
+<div class="listen-buttons consonant-bank" aria-label="Consonant sounds"><span>Consonants</span><button data-example="hiss" aria-pressed="false" aria-label="Sss, as in sun">sss<span>sun</span></button><button data-example="shh" aria-pressed="false" aria-label="Shh, as in ship">shh<span>ship</span></button></div>
+<p id="listen-description"></p>
+<div class="listen-scope"><div><span id="listen-wave-title">After the filter · sound you hear</span><span id="listen-state">Ready</span></div><canvas id="listen-wave" width="960" height="250" aria-label="Actual waveform of the selected sound, 40 milliseconds"></canvas><div><span id="listen-kind">Repeating pattern</span><span>40 ms · amplitude auto-scaled</span></div></div>
+<progress id="listen-progress" max="1.65" value="0" aria-label="Sound example progress"></progress>
+<div class="listen-options"><label><input id="raw-example" type="checkbox"> Hear the source before filtering</label><button id="stop-example" disabled>Stop</button></div>
+<p id="listen-bytes" class="listen-data"></p>
+<p class="small-note">Every sound above plays through the same TI-style LPC synthesizer.</p>
+</aside>
+      </section>
+      <section class="story" aria-label="Guided tour">
+        <details class="chapter-list"><summary>Choose a chapter or read the transcript</summary><div class="chapters" id="chapters"></div>
+        <div class="narration" id="narration" hidden>
+          <div>
+            <span id="chapter-number"></span>
+            <h2 id="chapter-title"></h2>
+          </div>
+          <p id="transcript"></p>
+          <p
+            class="context-sources"
+            id="chapter-sources"
+            aria-label="Sources for this chapter"
+          ></p>
+          <progress
+            id="tour-progress"
+            max="1"
+            value="0"
+            aria-label="Current chapter progress"
+          ></progress>
+        </div>
+</details>
+      </section>
+      <details class="keyboard-fallback">
+        <summary>On-screen keyboard &amp; controls</summary>
+        <p>
+          The same controls as the 3D unit. Letters also work from a physical
+          keyboard.
+        </p>
+        <div id="accessible-keys"></div>
+      </details>
+      <section class="lesson resource-budget" id="resources" aria-labelledby="resources-title">
+<p class="lesson-kicker">The 1978 US machine · small by design</p>
+<h2 id="resources-title">A voice without a giant model.</h2>
+<div class="resource-cards">
+<div><strong>72 bytes</strong><span>Controller working RAM</span><small>144 four-bit locations. A tiny scratchpad for the game.</small></div>
+<div><strong>32 KiB</strong><span>Speech &amp; spelling ROM</span><small>32,768 bytes in two 16 KiB chips. Prepared words, prompts and spellings.</small></div>
+<div><strong>640 kHz</strong><span>Nominal speech-chip clock</span><small>Dedicated circuitry builds 8,000 sound samples each second.</small></div>
+</div>
+<p class="resource-detail"><strong>Program ROM:</strong> 2,048 × 9 bits = 2,304 bytes. <strong>Main ROM total:</strong> 34.25 KiB. <strong>Controller:</strong> four-bit TMC0271, roughly 320 kHz.</p>
+<div class="model-comparison"><div><span>1978 · prepared speech library</span><strong>32,768 bytes</strong></div><b>↔</b><div><span>Example today · Kokoro, 82M parameters</span><strong>≈164,000,000 bytes</strong></div></div>
+<p><strong>About 5,000× the storage, for different jobs.</strong> The toy plays a fixed library; Kokoro can speak new text. The estimate uses 16 bits per weight and compares storage, not running RAM.</p>
+<details><summary>What those numbers mean, and their sources</summary><p class="resource-detail"><strong>The rest of the computer:</strong> a four-bit TMC0271 controller runs at roughly 320 kHz. Its 2,048 × 9-bit program ROM is 2,304 bytes equivalent. That is <strong>34.25 KiB of main program + speech ROM</strong>, plus the 72-byte RAM. Fixed chip tables, logic arrays and synthesis registers are additional circuitry; the RAM figure is the controller’s scratchpad, not a total of every state bit.</p><p><strong>About 5,000× the storage</strong> if each of Kokoro’s 82 million weights uses 16 bits. This is a weight-storage calculation, not a measured download or RAM requirement. The modern model speaks new text with much richer expression; the original toy rebuilt a fixed library. Different capabilities, radically different budgets.</p><p>KiB means 1,024 bytes. ROM keeps its contents with the power off; RAM is temporary working space. The speech chip used a ten-stage filter, a repeating excitation and a noise generator, rather than a neural network. Its clock speed is not an operations-per-second benchmark. The oscillator was adjustable; these are nominal values used by MAME.</p><p><a href="https://github.com/mamedev/mame/blob/master/src/devices/cpu/tms1000/tms0270.cpp" target="_blank" rel="noopener">Controller RAM and 9-bit program geometry ↗</a> · <a href="https://github.com/mamedev/mame/blob/master/src/mame/ti/snspell.cpp" target="_blank" rel="noopener">Original chip inventory and clock divider ↗</a> · <a href="https://patents.google.com/patent/US4189779A/en" target="_blank" rel="noopener">TI patent: speech storage and synthesis ↗</a> · <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro model card: 82M parameters ↗</a></p><p>This webpage runs on your modern browser and uses more memory than the toy. Its free-text extension prepares new speech locally with rule-based eSpeak/meSpeak, analyzes it into LPC frames, then plays those frames through this page’s TI-style decoder. The text preparation step was not inside the original toy.</p></details>
+</section>
+      <section class="lesson" id="recording" aria-labelledby="recording-title">
+        <div class="lesson-heading">
+          <p class="lesson-kicker">The laboratory</p>
+          <h2 id="recording-title">Start with a voice. Keep its recipe.</h2>
+        </div>
+        <p class="lab-intro">Record a voice → measure its pattern → rebuild it from numbers.</p>
+        <div class="voice-preparation" aria-label="Three stages of preparing speech">
+          <article class="lab-stage" data-lab-stage="record">
+            <h3><span>01</span> Record</h3>
+            <svg class="lab-object" viewBox="0 0 320 130" role="img" aria-label="Microphone connected to a tape recorder">
+              <g fill="none" stroke="currentColor" stroke-width="3"><rect x="28" y="12" width="38" height="65" rx="19"/><path d="M20 49v13a27 27 0 0054 0V49M47 89v22m-19 0h38M33 28h28m-28 12h28m-28 12h28M65 111h28V67h20"/>
+              <rect x="114" y="12" width="190" height="108" rx="9"/><g class="tape-reel" data-reel="left"><circle cx="157" cy="53" r="27"/><path d="M157 26v54m-27-27h54"/></g><g class="tape-reel" data-reel="right"><circle cx="259" cy="53" r="27"/><path d="M259 26v54m-27-27h54"/></g><path d="M157 80h102M145 99h42m13 0h16"/></g><circle class="record-lamp" cx="277" cy="99" r="6" fill="#b5441c"/>
+            </svg>
+            <div class="lab-wave-label">New reference · “cat”</div>
+            <svg id="reference-wave" class="lab-wave" viewBox="0 0 1000 170" role="img" aria-label="Waveform of the new reference word cat"></svg>
+            <button id="play-reference">▶ Hear the reference</button>
+          </article>
+          <article class="lab-stage" data-lab-stage="analyze">
+            <h3><span>02</span> Analyze</h3>
+            <div class="recipe-readouts"><div><small>Energy</small><strong id="lab-energy">—</strong></div><div><small>Pitch</small><strong id="lab-pitch">—</strong></div><div><small>Frame</small><strong id="lab-frame">25 ms</strong></div></div>
+            <svg id="lab-coefficients" class="lab-object" viewBox="0 0 320 130" role="img" aria-label="Ten filter coefficients of the selected speech frame"></svg>
+            <div class="lab-wave-label">One 25 ms slice at a time</div>
+            <svg id="lab-analysis-wave" class="lab-wave" viewBox="0 0 1000 170" role="img" aria-label="Recorded speech divided into 25 millisecond analysis windows"></svg>
+            <label class="lab-scrubber">Inspect a frame <input id="lab-slice" type="range" min="0" max="27" value="10" aria-label="Inspect a 25 millisecond speech frame"></label>
+          </article>
+          <article class="lab-stage" data-lab-stage="rebuild">
+            <h3><span>03</span> Rebuild & listen</h3>
+            <svg class="lab-object" viewBox="0 0 320 130" role="img" aria-label="Speech chip connected to a speaker">
+              <g fill="none" stroke="currentColor" stroke-width="3"><rect x="25" y="28" width="111" height="73" rx="4"/><path d="M40 15v13m20-13v13m20-13v13m20-13v13m20-13v13M40 101v14m20-14v14m20-14v14m20-14v14m20-14v14M136 65h40l32-32v64l-32-32h-20M208 33v64"/><path class="lab-sound-rings" d="M227 41q24 24 0 48m18-64q40 40 0 80m19-96q55 56 0 112"/></g><text x="80" y="70" text-anchor="middle" font-size="18" fill="currentColor">TMC0281</text>
+            </svg>
+            <div class="lab-wave-label">LPC frames → a synthetic “cat”</div>
+            <svg id="rebuilt-wave" class="lab-wave" viewBox="0 0 1000 170" role="img" aria-label="Waveform rebuilt from cat's LPC parameters"></svg>
+            <button id="play-rebuilt">▶ Hear the reconstruction</button>
+          </article>
+        </div>
+        <p id="lab-status" class="lab-status">Listen to the original sound, inspect a slice, then hear its reconstruction.</p>
+        <p class="small-note">Fresh example audio, not TI’s historical recording. The moving window shows the method; the numbers are from this page’s encoded “cat.”</p>
+        <details><summary>The engineers listened, adjusted, and repeated</summary><p>TI recorded a chosen speaker on tape, digitized utterances, and analyzed them on a computer. Engineers listened to reconstructed words and adjusted their parameters until they were intelligible. The toy stored prepared whole-word sequences; a new word needed new speech data.</p><p><a href="https://www.vintagecomputing.com/index.php/archives/528/vcg-interview-richard-wiggins-talks-speak-spell" target="_blank" rel="noopener">Richard Wiggins’s firsthand account ↗</a></p></details>
+      </section>
+      
+<section class="lesson" id="memory" aria-labelledby="memory-title">
+<h2 id="memory-title">A whole word in a handful of bytes.</h2>
+<p>These are the actual sizes for “cat” on this page — <span id="cat-duration"></span> of sound.</p>
+<div class="storage-comparison"><div><span>Store the waveform <small>8 kHz · 16-bit mono PCM</small></span><strong id="wave-size"></strong></div><div class="data-bar"><i></i></div><div><span>Store the sound recipe <small>TI-format LPC data</small></span><strong id="stored-size"></strong></div><div class="data-bar"><i id="stored-bar"></i></div><p><strong id="size-ratio"></strong> for this word. The chip rebuilds the waveform as it speaks.</p></div>
+<p class="small-note">Comparison excludes file headers. This is our newly encoded word, not TI’s original “cat.” The original two speech ROMs held 32,768 bytes in total.</p>
+<button id="memory-demo">▶ Hear those bytes say “cat”</button>
+<details class="technical-detail"><summary>Inspect the frames and their bits</summary><section class="lesson" id="analysis" aria-labelledby="analysis-title">
+        <div class="lesson-heading">
+          <p class="lesson-kicker">Linear predictive coding</p>
+          <h2 id="analysis-title">Keep the recipe for the sound.</h2>
+        </div>
+        <div class="lesson-columns">
+          <div>
+            <p>
+              In a short stretch of speech, nearby samples follow a pattern. LPC
+              fits a predictor to that pattern. Its coefficients describe the
+              resonances that shape the voice.
+            </p>
+            <p>
+              Pitch describes the repeating source. Energy controls its
+              strength. Up to ten reflection coefficients control the filter.
+              The encoder chooses the nearest values the chip can represent.
+            </p>
+            <div class="equation">
+              prediction = −Σ aₖ × earlier sampleₖ<br />residual = actual sample
+              − prediction
+            </div>
+            <p>
+              The toy receives a chirp or noise source plus filter parameters.
+              It regenerates a new waveform from those instructions.
+            </p>
+            <p class="context-sources">
+              <a
+                href="https://patents.google.com/patent/US4331836A/en"
+                target="_blank"
+                rel="noopener"
+                >Original speech-chip patent ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/ptwz/python_wizard"
+                target="_blank"
+                rel="noopener"
+                >The encoder used here ↗</a
+              >
+            </p>
+          </div>
+          <div class="frame-lab">
+            <label for="frame-select"
+              >Inspect a frame of CAT
+              <output id="frame-position"></output></label
+            ><input
+              id="frame-select"
+              type="range"
+              min="0"
+              max="40"
+              value="12"
+            /><canvas
+              id="analysis-wave"
+              width="1000"
+              height="200"
+              aria-label="CAT waveform with the selected 25 millisecond frame highlighted"
+            ></canvas>
+            <div class="frame-fields" id="frame-fields"></div>
+            <p class="small-note">
+              200 samples per 25 ms frame. A full voiced frame uses 49 bits, up
+              to 1,960 bits per second. Silence and repeat frames use fewer
+              bits.
+            </p>
+          </div>
+        </div>
+      </section></details></section>
+      <section class="lesson" id="hardware" aria-labelledby="hardware-title">
+        <div class="lesson-heading">
+          <p class="lesson-kicker">Inside the 1978 US model</p>
+          <h2 id="hardware-title">Four custom chips. One talking toy.</h2>
+        </div>
+<p>Press a letter on the toy. The TMC0271 controller chooses its recipe, the TMC0281 speech chip calculates the sound, and the speaker moves air.</p>
+<div class="live-path" aria-label="Speech hardware signal path"><div><svg viewBox="0 0 180 110" role="img" aria-label="Two speech ROM chips"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="16" y="22" width="64" height="65" rx="3"/><rect x="100" y="22" width="64" height="65" rx="3"/><path d="M25 12v10m0 65v11"/><path d="M42 12v10m0 65v11"/><path d="M59 12v10m0 65v11"/><path d="M71 12v10m0 65v11"/><path d="M109 12v10m0 65v11"/><path d="M126 12v10m0 65v11"/><path d="M143 12v10m0 65v11"/><path d="M155 12v10m0 65v11"/></g></svg><small>Stored recipe</small><strong>TMC0351 + TMC0352</strong><span>32 KB of speech memory</span><output id="read-bytes">Ready</output></div><b>→</b><div><svg viewBox="0 0 180 110" role="img" aria-label="Speech synthesis chip"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="32" y="22" width="116" height="65" rx="3"/><path d="M50 55h15l5-17 8 35 8-35 8 35 8-35 8 17h20"/><path d="M44 12v10m0 65v11"/><path d="M62 12v10m0 65v11"/><path d="M80 12v10m0 65v11"/><path d="M98 12v10m0 65v11"/><path d="M116 12v10m0 65v11"/><path d="M134 12v10m0 65v11"/></g></svg><small>Build the waveform</small><strong>TMC0281</strong><span>8,000 samples each second</span></div><b>→</b><div><svg viewBox="0 0 180 110" role="img" aria-label="Loudspeaker moving air"><g fill="none" stroke="currentColor" stroke-width="3"><path d="M20 42h25l30-28v82L45 68H20zM95 34q24 21 0 42m18-59q42 38 0 76m20-88q55 50 0 100"/></g></svg><small>Move the air</small><strong>Speaker</strong><span>Electrical signal → sound</span></div></div>
+<button id="hardware-demo">▶ Follow “cat” through the circuit</button>
+<p class="small-note">Activity follows the synthesized audio; the animation is not a cycle-accurate bus trace. “Cat” uses <span id="memory-cell"></span> of the original ROM capacity.</p>
+<details class="technical-detail"><summary>See all four chips and their jobs</summary>
+        <div class="chip-grid">
+          <button class="chip-detail" data-chip="controller">
+            <span class="chip-package"
+              >TI<br /><strong>TMC0271NL</strong
+              ><small>40-pin controller</small></span
+            ><span
+              ><strong>The program makes decisions.</strong
+              ><span
+                >Scans the keys, runs the spelling game, drives the
+                eight-character vacuum-fluorescent display and tells the speech
+                chip which word to say.</span
+              ></span
+            >
+          </button>
+          <button class="chip-detail" data-chip="speech">
+            <span class="chip-package"
+              >TI<br /><strong>TMC0281</strong
+              ><small>28-pin speech processor</small></span
+            ><span
+              ><strong>The circuit makes the waveform.</strong
+              ><span
+                >The TMS5100-family chip reads speech bits, generates
+                excitation, interpolates parameters and executes the lattice
+                filter.</span
+              ></span
+            >
+          </button>
+          <button class="chip-detail" data-chip="rom1">
+            <span class="chip-package"
+              >TI<br /><strong>TMC0351NL</strong
+              ><small>16 KB voice memory</small></span
+            ><span
+              ><strong>The first half of the vocabulary.</strong
+              ><span
+                >A serial mask ROM stores prepared speech data. Its address
+                counter advances as the speech processor clocks out bits.</span
+              ></span
+            >
+          </button>
+          <button class="chip-detail" data-chip="rom2">
+            <span class="chip-package"
+              >TI<br /><strong>TMC0352NL</strong
+              ><small>16 KB voice memory</small></span
+            ><span
+              ><strong>Another 16 KB for speech.</strong
+              ><span
+                >The two ROMs provide 32 KB in total. An expansion module can
+                add vocabulary. The speech processor directly controls these
+                memories.</span
+              ></span
+            >
+          </button>
+        </div>
+        <p class="hardware-note">
+          A nominal 640 kHz master clock supports 8,000 output samples per
+          second. Four C cells and a power-conversion board supply the
+          electronics and the VFD. Click a chip to find it in the 3D view.
+        </p>
+        <p class="context-sources">
+          <a
+            href="https://github.com/mamedev/mame/blob/master/src/mame/ti/snspell.cpp"
+            target="_blank"
+            rel="noopener"
+            >MAME’s revision-specific hardware record ↗</a
+          >
+          ·
+          <a
+            href="https://seanriddle.com/speakandspell.html"
+            target="_blank"
+            rel="noopener"
+            >Sean Riddle’s chip photographs and ROM investigation ↗</a
+          >
+          ·
+          <a
+            href="https://www.bigmessowires.com/2013/09/05/inside-vintage-electronic-toys-%E2%80%93-how-speak-spell-works/"
+            target="_blank"
+            rel="noopener"
+            >Physical teardown ↗</a
+          >
+        </p>
+</details>      </section>
+      
+      
+      <section class="lesson" id="speaker" aria-labelledby="speaker-title">
+        <div class="lesson-heading">
+          <p class="lesson-kicker">The last 125 microseconds</p>
+          <h2 id="speaker-title">A number becomes moving air.</h2>
+        </div>
+        <div class="lesson-columns">
+          <div>
+<p>The chip’s electrical signal moves a coil inside a magnet. That moves the speaker cone, which pushes and pulls the air. Those pressure changes are the voice you hear.</p><details><summary>See the electrical details</summary>            <p>
+              The digital lattice filter produces an output sample. The chip
+              limits its range and reduces its resolution for the analogue
+              output stage. Electrical changes drive the speaker’s coil in a
+              magnetic field.
+            </p>
+            <p>
+              The coil moves the cone. The cone pushes and pulls the surrounding
+              air. Those pressure variations reach your ear as speech, with a
+              fresh sample every 125 microseconds.
+            </p>
+            <p>
+              The characteristic voice comes from the restricted vocabulary
+              data, coarse parameters, 8 kHz synthesis and small speaker. This
+              exhibit also has its own encoding and timing approximations.
+            </p>
+            <p class="context-sources">
+              <a
+                href="https://patents.google.com/patent/US4331836A/en"
+                target="_blank"
+                rel="noopener"
+                >TI’s output-stage design ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110.cpp"
+                target="_blank"
+                rel="noopener"
+                >Output clipping and quantization ↗</a
+              >
+            </p>
+</details>          </div>
+          <div class="speaker-lab">
+            <canvas
+              id="speaker-diagram"
+              width="1000"
+              height="500"
+              aria-label="Animated diagram of electrical signal, speaker cone and air pressure"
+            ></canvas
+            ><button id="speaker-demo">Say CAT and follow the waveform</button>
+            <p class="small-note">
+              Cone displacement is exaggerated for visibility.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="lesson" id="build" aria-labelledby="build-title">
+<h2 id="build-title">Make something talk.</h2>
+<p>A tiny robot. A retro game. A musical toy. Start with one recorded phrase and give it a synthetic voice.</p>
+<ol class="build-steps visual-build">
+<li data-build-step="0"><svg viewBox="0 0 280 110" role="img" aria-label="A recorded voice waveform"><path d="M12 55h20l5-12 5 30 5-49 5 61 5-80 5 91 5-68 5 49 5-42 5 46 5-53 5 72 5-82 5 64 5-36 5 26 5-32 5 19h100" fill="none" stroke="currentColor" stroke-width="3"/></svg><strong>1. Record</strong><span>A clean, single voice.</span></li>
+<li data-build-step="1"><svg viewBox="0 0 280 110" role="img" aria-label="Speech encoded as a small stream of numbers"><rect x="35" y="8" width="210" height="94" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><text x="140" y="46" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="20">ENERGY · PITCH</text><text x="140" y="79" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="20">K1 K2 … K10</text></svg><strong>2. Encode</strong><span><a href="https://github.com/ptwz/python_wizard" target="_blank" rel="noopener">Python Wizard ↗</a> → LPC frames.</span></li>
+<li data-build-step="2"><svg viewBox="0 0 280 110" role="img" aria-label="A tiny talking robot"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="54" y="20" width="108" height="80" rx="12"/><path d="M108 20V5m-40 73h80M40 40v42m135-42v42M193 35q30 25 0 50m19-65q48 40 0 80"/><circle cx="84" cy="49" r="8"/><circle cx="133" cy="49" r="8"/></g></svg><strong>3. Make it talk</strong><span><a href="https://github.com/ArminJo/Talkie" target="_blank" rel="noopener">Talkie ↗</a> or this browser renderer.</span></li>
+</ol>
+<div class="starter-example compact-starter">
+<div><h3>Start with one word.</h3><p class="small-note">Complete renderer, tables and “cat.” No installation or API key.</p></div>
+<button id="build-demo">▶ Hear the example</button>
+<a id="download-starter" class="download-starter" download="talking-toy-starter.html">Download working HTML ↓</a>
+</div>
+<details class="build-code"><summary>See the code that plays it</summary><pre><code>const { pcm } = renderSpeech(catBytes);
+const buffer = audio.createBuffer(1, pcm.length, 8000);
+buffer.copyToChannel(pcm, 0);
+source.buffer = buffer;
+source.start();</code></pre></details>
+<p class="build-sources"><a href="#sources">Engineer interviews, patents and more source code ↓</a></p>
+</section>
+<details class="deep-dive" id="deep-dive"><summary>Go deeper: source code, logic gates and noise generation</summary><div class="advanced-content"><aside
+          class="inspector"
+          id="how"
+          aria-label="Speech synthesis inspector"
+        >
+          <div class="inspector-title">
+            <h2>Inside the voice</h2>
+            <span id="playing-status" class="indicator">Ready</span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Inspector view">
+            <button
+              role="tab"
+              id="signal-tab"
+              aria-controls="signal-panel"
+              aria-selected="true"
+            >
+              Signal
+            </button>
+            <button
+              role="tab"
+              id="code-tab"
+              aria-controls="code-panel"
+              aria-selected="false"
+            >
+              Code
+            </button>
+          </div>
+          <div class="pipeline" aria-label="Select a synthesis stage">
+            <button data-stage="rom" aria-pressed="false">ROM</button
+            ><span>→</span>
+            <button data-stage="excitation" aria-pressed="true">
+              Excitation</button
+            ><span>→</span>
+            <button data-stage="filter" aria-pressed="false">Filter</button
+            ><span>→</span>
+            <button data-stage="speaker" aria-pressed="false">Speaker</button>
+          </div>
+          <h3 id="stage-heading">A buzz, a hiss, the start of a voice.</h3>
+          <p id="stage-copy" class="stage-copy">
+            A repeating chirp supplies voiced sounds. A noise generator supplies
+            unvoiced sounds. The filter will give these simple sources the
+            resonance of speech.
+          </p>
+          <p
+            class="context-sources"
+            id="stage-sources"
+            aria-label="Sources for this explanation"
+          ></p>
+          <div id="signal-panel" role="tabpanel" aria-labelledby="signal-tab">
+            <div class="scope">
+              <div class="scope-stats">
+                <span id="pitch-stat">PITCH —</span
+                ><span id="frame-stat">FRAME —</span
+                ><span id="voicing-stat">READY</span>
+              </div>
+              <canvas
+                id="scope"
+                width="960"
+                height="240"
+                aria-label="Waveform of the selected synthesis stage"
+              ></canvas>
+              <div class="scope-bottom">
+                <span id="scope-label">Excitation · before the filter</span
+                ><span id="time-stat">0.00 s</span>
+              </div>
+            </div>
+            <div class="coefficients" id="coefficients" hidden>
+              <div class="k-title">
+                Reflection coefficients <span>−1 to +1</span>
+              </div>
+              <canvas
+                id="coefficient-chart"
+                width="960"
+                height="140"
+                aria-label="Ten reflection coefficients"
+              ></canvas>
+            </div>
+            <div class="rom-bits" id="rom-bits" hidden>
+              <span id="bit-summary">Select a word to read its frames.</span
+              ><code id="bits"></code>
+            </div>
+          </div>
+          <div
+            id="code-panel"
+            role="tabpanel"
+            aria-labelledby="code-tab"
+            hidden
+          >
+            <div class="code-header">
+              <span id="code-name">Exciter.sample()</span
+              ><a href="./lpc.js" target="_blank" rel="noopener"
+                >Full source ↗</a
+              >
+            </div>
+            <pre tabindex="0"><code id="live-code"></code></pre>
+            <p class="code-note">
+              This is the function running in this page. Adapted from MAME’s
+              documented TI speech chip.
+            </p>
+          </div>
+          <div class="sample-buttons">
+            <button data-sample="hello" class="selected">Hello</button
+            ><button id="spell-sample">Spell a word</button
+            ><button data-sample="incorrect">Try again</button>
+          </div>
+          <div class="sound-controls">
+            <label
+              ><span>Pitch <output id="pitch-value">1.00×</output></span
+              ><input
+                id="pitch"
+                type="range"
+                min=".6"
+                max="1.5"
+                step=".05"
+                value="1"
+                aria-label="Voice pitch"
+            /></label>
+            <label class="raw-control"
+              ><input type="checkbox" id="raw" /> Hear excitation only</label
+            >
+          </div>
+          <div class="word-bank">
+            <label for="word">Word bank</label
+            ><select id="word">
+              <option>cat</option>
+              <option>dog</option>
+              <option>book</option>
+              <option>bird</option>
+              <option>fish</option>
+              <option>house</option>
+              <option>world</option>
+              <option>computer</option>
+              <option>voice</option>
+              <option>school</option>
+              <option>yellow</option>
+              <option>hello</option></select
+            ><button id="say-word">Speak</button
+            ><button id="stop-audio" aria-label="Stop speech">■</button>
+          </div>
+          <div class="volume">
+            <label for="volume">Volume</label
+            ><input
+              id="volume"
+              type="range"
+              min="0"
+              max=".85"
+              step=".05"
+              value=".55"
+            />
+          </div>
+          <p class="audio-error" id="audio-error" role="alert" hidden></p>
+        </aside><section class="lesson" id="logic" aria-labelledby="logic-title">
+        <div class="lesson-heading">
+          <p class="lesson-kicker">Below the software</p>
+          <h2 id="logic-title">How switches become arithmetic.</h2>
+        </div>
+        <div class="lesson-columns">
+          <div>
+            <p>
+              A transistor acts as an electrically controlled switch. Gates
+              combine binary inputs. Registers hold bits between clock pulses.
+              Connecting these blocks creates the counters, adders and control
+              logic inside a chip.
+            </p>
+            <p>
+              Try this one-bit full adder. XOR produces the sum bit. AND and OR
+              produce the carry. Connecting bit stages builds arithmetic on
+              larger numbers.
+            </p>
+            <p>
+              The TMC0281 schedules repeated fixed-point multiply-and-add
+              operations through dedicated arithmetic hardware to implement its
+              ten filter stages. The controller’s stored program handles the
+              game.
+            </p>
+            <p class="small-note">
+              The full adder below illustrates the logic. The patent contains
+              the detailed chip circuitry and timing.
+            </p>
+            <p class="context-sources">
+              <a
+                href="https://patents.google.com/patent/US4331836A/en"
+                target="_blank"
+                rel="noopener"
+                >Circuit diagrams and arithmetic unit ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110.cpp"
+                target="_blank"
+                rel="noopener"
+                >Fixed-point operations in code ↗</a
+              >
+            </p>
+          </div>
+          <div class="gate-lab">
+            <div class="gate-inputs">
+              <button data-bit="a" aria-pressed="true">
+                A <strong>1</strong></button
+              ><button data-bit="b" aria-pressed="true">
+                B <strong>1</strong></button
+              ><button data-bit="carry" aria-pressed="false">
+                Carry in <strong>0</strong>
+              </button>
+            </div>
+            <div class="gate-diagram">
+              <div class="gate-block">
+                XOR <output id="xor-one">0</output><small>A ⊕ B</small>
+              </div>
+              <span>→</span>
+              <div class="gate-block">
+                XOR <output id="sum-bit">0</output><small>⊕ carry in</small>
+              </div>
+              <div class="gate-block">
+                AND <output id="and-one">1</output><small>A × B</small>
+              </div>
+              <span>→</span>
+              <div class="gate-block">
+                OR <output id="carry-bit">1</output><small>carry out</small>
+              </div>
+              <div class="gate-block">
+                AND <output id="and-two">0</output
+                ><small>(A ⊕ B) × carry in</small>
+              </div>
+            </div>
+            <p id="adder-equation" class="adder-result" aria-live="polite">
+              1 + 1 + 0 = 10₂
+            </p>
+            <table class="truth-table">
+              <caption>
+                Full-adder truth table
+              </caption>
+              <thead>
+                <tr>
+                  <th>A</th>
+                  <th>B</th>
+                  <th>In</th>
+                  <th>Sum</th>
+                  <th>Carry</th>
+                </tr>
+              </thead>
+              <tbody id="truth-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section><section class="lesson" id="noise" aria-labelledby="noise-title">
+        <div class="lesson-heading">
+          <p class="lesson-kicker">A real part of the speech algorithm</p>
+          <h2 id="noise-title">Make a hiss with a shift register.</h2>
+        </div>
+        <div class="lesson-columns">
+          <div>
+            <p>
+              Unvoiced sounds such as “s” need a noise source. A linear-feedback
+              shift register makes a repeatable sequence of bits. XOR combines
+              taps 12, 3, 2 and 0. The result enters the register as the other
+              bits shift.
+            </p>
+            <p>
+              The emulated TI circuit advances this register twenty times for
+              each audio sample. One output bit selects a positive or negative
+              excitation value. For voiced sounds, the chip repeats a stored
+              chirp instead.
+            </p>
+            <p class="context-sources">
+              <a
+                href="https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110.cpp"
+                target="_blank"
+                rel="noopener"
+                >The twenty-clock loop and tap positions ↗</a
+              >
+            </p>
+          </div>
+          <div class="register-lab">
+            <div class="register-bits" id="register-bits"></div>
+            <p id="register-feedback" class="equation"></p>
+            <div class="register-controls">
+              <button id="clock-bit">Clock one bit</button
+              ><button id="clock-sample">Clock one sample</button
+              ><button id="reset-register">Reset</button>
+            </div>
+            <p id="register-count" class="small-note"></p>
+            <pre><code>feedback = bit12 ^ bit3 ^ bit2 ^ bit0;
+register = ((register &lt;&lt; 1) | feedback) &amp; 0x1fff;
+excitation = (register &amp; 1) ? -64 : 64;</code></pre>
+          </div>
+        </div>
+      </section></div></details>
+<section id="sources" class="sources">
+        <div class="source-intro">
+          <h2>Follow the voice back to its sources.</h2>
+          <p>
+            The browser reads TMS5100-format speech frames, generates chirp or
+            noise excitation, and runs a ten-stage fixed-point lattice filter at
+            8 kHz.
+          </p>
+          <p>
+            This is a signal-level reconstruction with simplified chip timing
+            and a small, newly encoded vocabulary. The games are educational
+            adaptations. Case proportions and internal board positions are
+            illustrative.
+          </p>
+        </div>
+        <details class="source-library"><summary>Browse engineer interviews, patents and source code</summary><div class="reference-grid">
+          <section class="reference-group">
+            <h3>Interviews &amp; the origin story</h3>
+            <ul>
+              <li id="source-wiggins">
+                <a
+                  href="https://www.vintagecomputing.com/index.php/archives/528/vcg-interview-richard-wiggins-talks-speak-spell"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Richard Wiggins interviewed by Benj Edwards ↗</strong
+                  ><span>VC&amp;G · 2008</span></a
+                >
+                <p>
+                  The co-designer on voice analysis, hand-editing speech
+                  parameters, memory limits and the original team.
+                </p>
+              </li>
+              <li id="source-frantz">
+                <a
+                  href="https://www.ucf.edu/pegasus/spellbound/"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Gene Frantz on the breakthrough ↗</strong
+                  ><span>UCF Pegasus · 2017</span></a
+                >
+                <p>
+                  A designer recalls recording the voice and building the early
+                  digital signal-processing device.
+                </p>
+              </li>
+              <li id="source-ti">
+                <a
+                  href="https://www.ti.com/en-us/about-ti/behind-chip/articles/uncovering-the-legacy-of-DSP-technology-how-a-childrens-toy-sparked-the-edge-AI-revolution"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Texas Instruments looks back ↗</strong
+                  ><span>Texas Instruments · 2026</span></a
+                >
+                <p>
+                  TI’s history and audio discussion of the product, its
+                  engineering challenges and its DSP legacy.
+                </p>
+              </li>
+              <li id="source-ti-video">
+                <a
+                  href="https://www.youtube.com/watch?v=PpBEq-TGHI4"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Watch TI’s conversation with Gene Frantz ↗</strong
+                  ><span>Texas Instruments · video interview</span></a
+                >
+                <p>
+                  Gene Frantz and Roland Sperlich discuss the engineering
+                  decisions behind Speak &amp; Spell. Linked from TI’s official
+                  history.
+                </p>
+              </li>
+              <li id="source-spectrum">
+                <a
+                  href="https://spectrum.ieee.org/the-consumer-electronics-hall-of-fame-texas-instruments-speak-spell"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>The consumer-electronics Hall of Fame ↗</strong
+                  ><span>IEEE Spectrum · 2019</span></a
+                >
+                <p>
+                  A history featuring Gene Frantz on funding, memory and the
+                  choice of chip technology.
+                </p>
+              </li>
+            </ul>
+          </section>
+          <section class="reference-group">
+            <h3>Patents &amp; technical explainers</h3>
+            <ul>
+              <li id="source-chip-patent">
+                <a
+                  href="https://patents.google.com/patent/US4331836A/en"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Speech synthesis integrated circuit ↗</strong
+                  ><span>TI · US4331836A</span></a
+                >
+                <p>
+                  Wiggins and Brantingham’s circuit description, diagrams and
+                  digital speech-generation architecture.
+                </p>
+              </li>
+              <li id="source-interpolation">
+                <a
+                  href="https://patents.google.com/patent/US4189779A/en"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>The parameter interpolator ↗</strong
+                  ><span>TI · US4189779A</span></a
+                >
+                <p>
+                  How parameters change between frames, with circuit
+                  descriptions and program listings.
+                </p>
+              </li>
+              <li id="source-system-patent">
+                <a
+                  href="https://patents.google.com/patent/US4209836A/en"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>The speech chip in a learning aid ↗</strong
+                  ><span>TI · US4209836A</span></a
+                >
+                <p>
+                  The synthesizer and its surrounding system, including
+                  operating sequences for the educational games.
+                </p>
+              </li>
+              <li id="source-period">
+                <a
+                  href="https://messui.polygonal-moogle.com/comp/speech.pdf"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>A contemporary speech-chip explainer ↗</strong
+                  ><span>Archived magazine article · PDF</span></a
+                >
+                <p>
+                  Period diagrams and a description of the device pronouncing
+                  letters as the user enters them.
+                </p>
+              </li>
+            </ul>
+          </section>
+          <section class="reference-group">
+            <h3>Open-source implementations</h3>
+            <ul>
+              <li id="source-mame">
+                <a
+                  href="https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110.cpp"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>MAME’s TI speech-chip implementation ↗</strong
+                  ><span>GitHub · mamedev/mame</span></a
+                >
+                <p>
+                  Fixed-point lattice arithmetic, excitation, interpolation and
+                  output handling. This informed the browser renderer.
+                </p>
+              </li>
+              <li id="source-tables">
+                <a
+                  href="https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110r.hxx"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>MAME’s original chip tables ↗</strong
+                  ><span>GitHub · mamedev/mame</span></a
+                >
+                <p>
+                  Energy, pitch, reflection-coefficient and chirp tables, with
+                  notes about differences between chip revisions.
+                </p>
+              </li>
+              <li id="source-machine">
+                <a
+                  href="https://github.com/mamedev/mame/blob/master/src/mame/ti/snspell.cpp"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>MAME’s complete Speak &amp; Spell driver ↗</strong
+                  ><span>GitHub · mamedev/mame</span></a
+                >
+                <p>
+                  Keyboard wiring, controller configuration, displays and
+                  machine variants for full-device emulation.
+                </p>
+              </li>
+              <li id="source-encoder">
+                <a
+                  href="https://github.com/ptwz/python_wizard"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Python Wizard speech encoder ↗</strong
+                  ><span>GitHub · ptwz/python_wizard</span></a
+                >
+                <p>
+                  Converts reference audio into TI LPC frames. Its TMS5100
+                  configuration encodes this exhibit’s new speech.
+                </p>
+              </li>
+              <li id="source-talkie">
+                <a
+                  href="https://github.com/going-digital/Talkie"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Peter Knight’s Talkie ↗</strong
+                  ><span>GitHub · going-digital/Talkie</span></a
+                >
+                <p>
+                  A compact Arduino speech-synthesis implementation and
+                  vocabulary examples for exploring LPC on hardware.
+                </p>
+              </li>
+              <li id="source-talkie-fork">
+                <a
+                  href="https://github.com/ArminJo/Talkie"
+                  target="_blank"
+                  rel="noopener"
+                  ><strong>Talkie’s extended Arduino implementation ↗</strong
+                  ><span>GitHub · ArminJo/Talkie</span></a
+                >
+                <p>
+                  An expanded fork with platform support, playback examples and
+                  queued-speech interfaces.
+                </p>
+              </li>
+            </ul>
+          </section>
+        </div>
+        <details class="source-appendix">
+          <summary>More hardware and software references</summary>
+          <p>
+            <a
+              href="https://seanriddle.com/speakandspell.html"
+              target="_blank"
+              rel="noopener"
+              >Sean Riddle’s chip decapsulation, photographs and serial ROM
+              measurements ↗</a
+            >
+          </p>
+          <p>
+            <a
+              href="https://www.bigmessowires.com/2013/09/05/inside-vintage-electronic-toys-%E2%80%93-how-speak-spell-works/"
+              target="_blank"
+              rel="noopener"
+              >Big Mess o’ Wires physical teardown ↗</a
+            >
+          </p>
+          <p>
+            <a
+              href="https://archive.org/details/hh_snspell"
+              target="_blank"
+              rel="noopener"
+              >Internet Archive’s playable 1979 US hardware emulation ↗</a
+            >
+          </p>
+        </details>
+        <div class="source-credits">
+          <a href="https://www.masswerk.at/mespeak/" target="_blank" rel="noopener">Free-text preparation · meSpeak / eSpeak ↗</a>
+          <a href="mespeak/License.txt" target="_blank" rel="noopener">meSpeak · GPL-3.0</a>
+          <a href="https://github.com/klausbrave/artificial-voice/archive/refs/tags/v1.0.0.zip">Download the release source</a>
+          <a href="./vendor/README.md" target="_blank" rel="noopener"
+            >This exhibit’s code provenance &amp; encoding notes ↗</a
+          ><a href="./lpc.js" target="_blank" rel="noopener"
+            >Read the browser synthesis code ↗</a
+          ><a id="mame-license" href="#" target="_blank" rel="noopener"
+            >MAME · BSD-3-Clause</a
+          ><a id="encoder-license" href="#" target="_blank" rel="noopener"
+            >Encoder · MIT</a
+          >
+        </div>
+</details>      </section>
+      <footer>
+        <span class="builder-credit"
+          >Built by
+          <a href="https://klaus.co.nz" target="_blank" rel="noopener"
+            >Klaus Bravenboer</a
+          >
+          -
+          <a href="https://hackhumanity.com" target="_blank" rel="noopener"
+            >Hack Humanity</a
+          ></span
+        >
+        <a href="./lpc.js" target="_blank" rel="noopener"
+          >Read the synthesis code ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

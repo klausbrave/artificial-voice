@@ -1,0 +1,10 @@
+// 1978 US Speak & Spell. The addresses expose Renode inspection windows.
+// The inter-chip connections below carry the device's control and serial data.
+vsm: SpeakSpellBoard.Tms6100Bus @ sysbus 0x10000200
+speech: SpeakSpellBoard.TiLpcBench @ sysbus 0x10000000
+    SerialMemory: vsm
+controller: SpeakSpellBoard.Tms0270Controller @ sysbus 0x10000100
+    Speech: speech
+frontPanel: SpeakSpellBoard.SpeakSpellFrontPanel @ sysbus 0x10000300
+    controller: controller
+    vsm: vsm

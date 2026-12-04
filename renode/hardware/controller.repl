@@ -1,0 +1,4 @@
+speech: Sound.TiLpcBench @ sysbus 0x10000000
+controller: CPU.Tms0270Controller @ sysbus 0x10000100
+    Speech: speech
+vsm: Memory.Tms6100Bus @ sysbus 0x10000200

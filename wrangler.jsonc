@@ -1,0 +1,10 @@
+{
+  "name": "artificial-voice",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./out/artificial-voice/site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/source.zip", "/speak-spell/source.zip"]
+  }
+}

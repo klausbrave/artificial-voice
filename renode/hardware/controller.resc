@@ -1,0 +1,5 @@
+include @renode/TiLpcBench.cs
+include @renode/hardware/Tms0270Controller.cs
+include @renode/hardware/Tms6100Bus.cs
+mach create "TMS0270-controller-validation"
+machine LoadPlatformDescription @renode/hardware/controller.repl

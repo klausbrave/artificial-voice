@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "programs": {
+    "softboxes": { "file": "softboxes.slang" },
+    "panorama": { "file": "panorama.slang" }
+  },
+  "nodes": [
+    {
+      "type": "light",
+      "shape": "environment",
+      "material": { "program": "softboxes" }
+    },
+    { "type": "camera", "material": { "program": "panorama" } }
+  ],
+  "render": { "resolution": [512, 256] }
+}

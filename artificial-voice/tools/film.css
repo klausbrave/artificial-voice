@@ -1,0 +1,76 @@
+/* The film uses the playable page's models, titles and scopes at a fixed 1080p. */
+html, body, #root, #capture-page {
+  width: 1920px;
+  height: 1080px;
+  margin: 0;
+  overflow: hidden;
+}
+#root { position: relative; background: #f4f1e8; }
+#capture-page .masthead {
+  position: absolute;
+  inset: 0 86px auto;
+  height: 102px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid #c5bfae;
+  z-index: 4;
+}
+#capture-page .masthead > :not(.wordmark),
+#capture-page .technology-map, #capture-page .closing, #capture-page footer,
+#capture-page .visual > :not(.stage, .scope),
+#capture-page .stage > :is(.part-handle, .part-leader, .device-tooltip),
+#capture-page .copy > :not(.date, h2),
+#capture-page .speak-identity, #capture-page .speak-tabs {
+  display: none;
+}
+#capture-page .wordmark { font-size: 51px; }
+#capture-page .exhibit {
+  position: absolute;
+  inset: 118px 86px 138px;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+}
+#capture-page .exhibit-grid {
+  display: grid;
+  grid-template-columns: 1100px 1fr;
+  align-items: center;
+  gap: 70px;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+#capture-page .visual { position: static; }
+#capture-page .stage {
+  height: 698px;
+  background: radial-gradient(ellipse at 43% 35%, #fbf9f1, #ede9de 82%);
+}
+#capture-page .scope { height: 55px; margin: 18px 0 0; }
+#capture-page .copy { display: block; max-width: none; padding: 0 10px 30px 0; }
+#capture-page .copy .date {
+  font-size: 29px;
+  line-height: 1.35;
+  margin: 0 0 28px;
+  color: #535e4e;
+}
+#capture-page .copy h2 {
+  font-size: 88px;
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -.025em;
+  margin: 0;
+}
+#capture-page #speak-play-pane { height: 100%; overflow: visible; padding: 0; border: 0; }
+#film-caption {
+  position: absolute;
+  inset: auto 86px 0;
+  height: 127px;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #c5bfae;
+  font: 500 43px/1.2 "DM Sans", sans-serif;
+  color: #34392f;
+}

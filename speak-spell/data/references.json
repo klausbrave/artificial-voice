@@ -1,0 +1,58 @@
+{
+  "wiggins": {
+    "title": "Richard Wiggins interviewed by Benj Edwards",
+    "url": "https://www.vintagecomputing.com/index.php/archives/528/vcg-interview-richard-wiggins-talks-speak-spell"
+  },
+  "frantz": {
+    "title": "Gene Frantz on the breakthrough",
+    "url": "https://www.ucf.edu/pegasus/spellbound/"
+  },
+  "ti": {
+    "title": "Texas Instruments looks back",
+    "url": "https://www.ti.com/en-us/about-ti/behind-chip/articles/uncovering-the-legacy-of-DSP-technology-how-a-childrens-toy-sparked-the-edge-AI-revolution"
+  },
+  "spectrum": {
+    "title": "The consumer-electronics Hall of Fame",
+    "url": "https://spectrum.ieee.org/the-consumer-electronics-hall-of-fame-texas-instruments-speak-spell"
+  },
+  "chip-patent": {
+    "title": "Speech synthesis integrated circuit",
+    "url": "https://patents.google.com/patent/US4331836A/en"
+  },
+  "interpolation": {
+    "title": "The parameter interpolator",
+    "url": "https://patents.google.com/patent/US4189779A/en"
+  },
+  "system-patent": {
+    "title": "The speech chip in a learning aid",
+    "url": "https://patents.google.com/patent/US4209836A/en"
+  },
+  "period": {
+    "title": "A contemporary speech-chip explainer",
+    "url": "https://messui.polygonal-moogle.com/comp/speech.pdf"
+  },
+  "mame": {
+    "title": "MAME\u2019s TI speech-chip implementation",
+    "url": "https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110.cpp"
+  },
+  "tables": {
+    "title": "MAME\u2019s original chip tables",
+    "url": "https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110r.hxx"
+  },
+  "machine": {
+    "title": "MAME\u2019s complete Speak & Spell driver",
+    "url": "https://github.com/mamedev/mame/blob/master/src/mame/ti/snspell.cpp"
+  },
+  "encoder": {
+    "title": "Python Wizard speech encoder",
+    "url": "https://github.com/ptwz/python_wizard"
+  },
+  "talkie": {
+    "title": "Peter Knight\u2019s Talkie",
+    "url": "https://github.com/going-digital/Talkie"
+  },
+  "talkie-fork": {
+    "title": "Talkie\u2019s extended Arduino implementation",
+    "url": "https://github.com/ArminJo/Talkie"
+  }
+}

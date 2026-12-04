@@ -1,0 +1,230 @@
+[
+  {
+    "id": "use",
+    "title": "Use it",
+    "section": "explore",
+    "stage": "rom",
+    "display": "READY",
+    "references": [
+      "period",
+      "machine"
+    ],
+    "text": "Meet the nineteen seventy-eight Speak and Spell. It asks you to spell a word. [Listen: spell_cat] You press the letters. It says each one, then checks your answer. [Listen: letter_C] [Listen: letter_A] [Listen: letter_T] [Listen: correct] That voice came from a chip.",
+    "duration": 15.025125,
+    "demos": [
+      {
+        "id": "spell_cat",
+        "start": 5.1355102040816325,
+        "duration": 1.2750113378684806,
+        "raw": false,
+        "display": "SPELL"
+      },
+      {
+        "id": "letter_C",
+        "start": 10.535963718820861,
+        "duration": 0.6,
+        "raw": false,
+        "display": "C",
+        "key": "C"
+      },
+      {
+        "id": "letter_A",
+        "start": 11.135963718820861,
+        "duration": 0.5750113378684807,
+        "raw": false,
+        "display": "CA",
+        "key": "A"
+      },
+      {
+        "id": "letter_T",
+        "start": 11.710975056689342,
+        "duration": 0.4250113378684807,
+        "raw": false,
+        "display": "CAT",
+        "key": "T"
+      },
+      {
+        "id": "correct",
+        "start": 12.135986394557824,
+        "duration": 1.2250113378684808,
+        "raw": false,
+        "display": "CORRECT",
+        "key": "ENTER"
+      }
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "section": "explore",
+        "display": "READY",
+        "caption": "Speak & Spell \u00b7 a talking spelling game"
+      }
+    ]
+  },
+  {
+    "id": "origin",
+    "title": "Origin story",
+    "section": "recording",
+    "stage": "rom",
+    "display": "1976",
+    "references": [
+      "wiggins",
+      "ti",
+      "mame"
+    ],
+    "text": "In nineteen seventy-six, Texas Instruments began building a talking toy. First, record a voice. [Listen: reference] Split the sound into tiny frames. Keep energy, pitch, and filter settings. Rebuild it. Listen, and adjust. [Listen: cat] The chip starts with a buzz. [Raw source: vowel] A filter turns it into a vowel. [Listen: vowel] Noise gives unvoiced sounds, like S. [Raw source: hiss] Shaped by the filter. [Listen: hiss] Those instructions are tiny. Our cat takes eighty-five bytes. [Listen: cat] Its rebuilt waveform takes ten thousand bytes as sixteen-bit audio. The whole toy had just seventy-two bytes of working RAM, and thirty-two kilobytes for speech. Dedicated circuits, no neural model. The memory sends instructions to the speech chip. It calculates eight thousand samples every second. A moving coil turns that signal into sound. [Listen: cat]",
+    "duration": 58.100431,
+    "demos": [
+      {
+        "id": "reference",
+        "start": 6.1959183673469385,
+        "duration": 0.8360090702947846,
+        "raw": false,
+        "caption": "Listen \u00b7 our new reference recording"
+      },
+      {
+        "id": "cat",
+        "start": 14.586213151927437,
+        "duration": 0.6250113378684807,
+        "raw": false,
+        "caption": "Listen \u00b7 the same word, rebuilt from LPC frames"
+      },
+      {
+        "id": "vowel",
+        "start": 17.06111111111111,
+        "duration": 1.65,
+        "raw": true,
+        "display": "BUZZ",
+        "caption": "Listen \u00b7 the repeating buzz before filtering"
+      },
+      {
+        "id": "vowel",
+        "start": 20.74675736961451,
+        "duration": 1.65,
+        "raw": false,
+        "display": "EEE",
+        "caption": "Listen \u00b7 \u201ceee\u201d after filtering"
+      },
+      {
+        "id": "hiss",
+        "start": 25.454081632653057,
+        "duration": 1.65,
+        "raw": true,
+        "display": "NOISE",
+        "caption": "Listen \u00b7 noise before filtering"
+      },
+      {
+        "id": "hiss",
+        "start": 28.4663492063492,
+        "duration": 1.65,
+        "raw": false,
+        "display": "SSS",
+        "caption": "Listen \u00b7 \u201csss\u201d after filtering"
+      },
+      {
+        "id": "cat",
+        "start": 34.32306122448979,
+        "duration": 0.6250113378684807,
+        "raw": false
+      },
+      {
+        "id": "cat",
+        "start": 57.47541950113378,
+        "duration": 0.6250113378684807,
+        "raw": false
+      }
+    ],
+    "scenes": [
+      {
+        "start": 0,
+        "section": "recording",
+        "display": "1976",
+        "caption": "1976 \u00b7 a small Texas Instruments team begins"
+      },
+      {
+        "start": 4.5666213151927435,
+        "section": "recording",
+        "display": "RECORD",
+        "caption": "First, record a voice",
+        "phase": "record"
+      },
+      {
+        "start": 7.031927437641723,
+        "section": "recording",
+        "display": "ANALYZE",
+        "caption": "25 ms slices \u2192 energy, pitch, filter settings",
+        "phase": "analyze"
+      },
+      {
+        "start": 12.283537414965986,
+        "section": "recording",
+        "display": "LISTEN",
+        "caption": "Rebuild it \u00b7 listen \u00b7 adjust the numbers",
+        "phase": "rebuild"
+      },
+      {
+        "start": 15.211224489795917,
+        "section": "listen",
+        "display": "BUZZ",
+        "caption": "A repeating source, shaped into speech"
+      },
+      {
+        "start": 30.1163492063492,
+        "section": "memory",
+        "display": "85 BYTES",
+        "caption": "\u201cCat\u201d \u00b7 85 encoded bytes \u2192 10,000 bytes of audio",
+        "preview": "cat"
+      },
+      {
+        "start": 39.72367346938775,
+        "section": "resources",
+        "display": "72 BYTES",
+        "caption": "72 bytes of working RAM \u00b7 32 KiB speech library",
+        "preview": "cat"
+      },
+      {
+        "start": 48.202857142857134,
+        "section": "hardware",
+        "display": "CHIPS",
+        "caption": "Memory \u2192 TMC0281 speech chip \u2192 speaker",
+        "preview": "cat"
+      },
+      {
+        "start": 54.44131519274376,
+        "section": "speaker",
+        "display": "SPEAK",
+        "caption": "Electrical signal \u2192 moving cone \u2192 sound",
+        "preview": "cat"
+      }
+    ]
+  },
+  {
+    "id": "build",
+    "title": "Build something",
+    "section": "build",
+    "stage": "filter",
+    "display": "TRY IT",
+    "references": [
+      "encoder",
+      "talkie",
+      "mame"
+    ],
+    "text": "Today, encode your voice with Python Wizard. Play it with Talkie on a microcontroller, or in your browser. Make a talking robot, a game, or an instrument. Download the example. The code and sources are here. Have fun.",
+    "duration": 14.186213,
+    "demos": [],
+    "scenes": [
+      {
+        "start": 0,
+        "section": "build",
+        "display": "TRY IT",
+        "caption": "Record a phrase \u2192 encode LPC \u2192 play it"
+      },
+      {
+        "start": 6.737687074829932,
+        "section": "build",
+        "display": "TRY IT",
+        "caption": "speak-spell.hackhumanity.workers.dev"
+      }
+    ]
+  }
+]

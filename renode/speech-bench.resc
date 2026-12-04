@@ -1,0 +1,4 @@
+using sysbus
+include @renode/TiLpcBench.cs
+mach create "TI-LPC-inspection-bench"
+machine LoadPlatformDescription @renode/speech-bench.repl

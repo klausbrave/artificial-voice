@@ -1,0 +1,3 @@
+// Host inspection adapter. Address 0x10000000 is specific to this bench.
+// The physical TMC0281 interface was CTL1/2/4/8 plus PDC.
+speech: Sound.TiLpcBench @ sysbus 0x10000000

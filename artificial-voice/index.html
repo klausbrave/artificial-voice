@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Artificial Voice — a playable history</title>
+    <meta
+      name="description"
+      content="Can a pair of bellows say mama? Play eight machines that shaped synthetic speech, from Erasmus Darwin’s speaking mouth to a voice that reads text aloud."
+    />
+    <link
+      rel="canonical"
+      href="https://artificial-voice.hackhumanity.workers.dev/"
+    />
+    <link rel="stylesheet" href="../speak-spell/fonts/fonts.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <a href="#darwin" class="wordmark">Artificial Voice</a
+      ><button id="story-play" class="primary">Play story</button>
+      <div class="story-progress">
+        <div>
+          <span id="story-chapter">A playable history</span
+          ><span id="story-time">0:00</span>
+        </div>
+        <input
+          id="story-seek"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          step=".1"
+          aria-label="Story position"
+        />
+      </div>
+      <select id="story-jump" aria-label="Jump to a device"></select>
+      <button id="story-full" hidden>Full tour</button>
+      <nav aria-label="Chapters">
+        <a href="#darwin">Mechanical</a><a href="#voder">Electronic</a
+        ><a href="#daisy">Digital</a>
+      </nav>
+    </header>
+    <nav class="timeline" aria-label="Exhibits"></nav>
+    <details class="technology-map">
+      <summary>Trace the ideas behind the devices</summary>
+      <p>
+        Moving air · <a href="#darwin">Lips and nose</a> →
+        <a href="#resonators">Vowel shapes</a> →
+        <a href="#kempelen">Connected speech</a>
+      </p>
+      <p>
+        Shaping a signal · <a href="#voder">Played on keys</a> →
+        <a href="#pattern">Painted on film</a>
+      </p>
+      <p>
+        Computing a voice · <a href="#daisy">Modelled vocal tract</a> →
+        <a href="#speak">Speech on a chip</a> →
+        <a href="#formant">Text to speech</a>
+      </p>
+    </details>
+    <main id="exhibits"></main>
+    <section class="closing" id="build">
+      <h2>Make a voice of your own.</h2>
+      <p>
+        Every control has code behind it. Explore the synthesis, inspect the
+        models, or build on the project.
+      </p>
+      <div class="links">
+        <a
+          class="button primary"
+          href="https://github.com/klausbrave/artificial-voice"
+          target="_blank"
+          rel="noopener"
+          >Open the GitHub repository</a
+        ><a class="button" href="https://github.com/klausbrave/artificial-voice/archive/refs/tags/v1.0.0.zip">Download the source</a
+        ><a
+          href="https://github.com/ptwz/python_wizard"
+          target="_blank"
+          rel="noopener"
+          >Encode LPC with Python Wizard</a
+        ><a
+          href="https://github.com/ArminJo/Talkie"
+          target="_blank"
+          rel="noopener"
+          >Make a microcontroller speak</a
+        >
+      </div>
+      <details class="emulation-note">
+        <summary>Explore hardware emulation</summary>
+        <p>
+          Our Renode workbench runs a C# TI speech peripheral, accepts CTL/PDC
+          commands, reads packed speech data and exports sound with a
+          sample-by-sample trace. Open Speak &amp; Spell’s Logic &amp; code tab
+          to inspect an actual execution.
+        </p>
+        <p>
+          The inspection model matches our existing LPC renderer. The local 3D
+          board runs a diagnostic controller connected to two serial speech ROMs,
+          the keyboard and display. Reproducing the original firmware and
+          verifying master-clock pin timing remain open. Voder and Haskins use
+          analog and optical mechanisms that require their own circuit models.
+        </p>
+        <p>
+          <a href="/renode/" target="_blank" rel="noopener"
+            >Open the Renode speech inspector</a
+          >
+        </p>
+        <div class="links">
+          <a
+            href="https://antmicro.com/platforms/renode/"
+            target="_blank"
+            rel="noopener"
+            >Renode overview</a
+          >
+          <a
+            href="https://renode.readthedocs.io/en/latest/introduction/supported-boards.html"
+            target="_blank"
+            rel="noopener"
+            >Supported Renode hardware</a
+          >
+          <a
+            href="https://renode.readthedocs.io/en/latest/advanced/writing-peripherals.html"
+            target="_blank"
+            rel="noopener"
+            >Build a peripheral model</a
+          >
+          <a
+            href="https://github.com/mamedev/mame/blob/master/src/mame/ti/snspell.cpp"
+            target="_blank"
+            rel="noopener"
+            >Speak &amp; Spell hardware in MAME</a
+          >
+        </div>
+      </details>
+      <p class="note">
+        The exhibits are documented educational reconstructions. Model geometry,
+        simplifications, historical references and third-party licences are
+        included with the source. Narration uses a separately generated guide
+        voice.
+      </p>
+    </section>
+    <footer>
+      Built by
+      <a href="https://Klaus.co.nz" target="_blank" rel="noopener"
+        >Klaus Bravenboer</a
+      >
+      ·
+      <a href="https://hackhumanity.com" target="_blank" rel="noopener"
+        >Hack Humanity</a
+      ><span
+        >Inspired by
+        <a
+          href="https://github.com/jamesondh/chimera-vocal-synth"
+          target="_blank"
+          rel="noopener"
+          >Jameson Hodge’s CHIMERA</a
+        ></span
+      >
+    </footer>
+    <div id="error" role="alert" hidden></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

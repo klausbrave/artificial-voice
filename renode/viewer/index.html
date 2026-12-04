@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inside the TI speech calculation · Renode</title>
+    <style>
+      #live-controls {
+        padding: 14px;
+        border: 1px solid #aaa58f;
+        border-radius: 6px;
+        margin: 18px 0;
+      }
+      .live-toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .live-toolbar select {
+        font: inherit;
+        padding: 8px;
+        max-width: 180px;
+      }
+      [data-live-status] {
+        margin: 10px 0 0;
+        font-size: 14px;
+      }
+      .live-connected .transport {
+        display: none;
+      }
+
+      :root {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #272a24;
+        background: #f4f1e7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        max-width: 1080px;
+        margin-inline: auto;
+      }
+      h1 {
+        font-family: Georgia, serif;
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 400;
+        line-height: 1.1;
+        margin: 0 0 14px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p {
+        max-width: 75ch;
+        margin: 12px 0;
+      }
+      .eyebrow {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #a7431e;
+      }
+      .transport,
+      .signal {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 18px 0;
+      }
+      button,
+      a.button {
+        border: 1px solid #888674;
+        background: transparent;
+        color: inherit;
+        padding: 9px 13px;
+        border-radius: 5px;
+        font: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        background: #ddd9c8;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #a7431e;
+        outline-offset: 3px;
+      }
+      #play {
+        background: #a7431e;
+        color: white;
+        border-color: #a7431e;
+      }
+      #position {
+        flex: 1;
+        min-width: 120px;
+        accent-color: #a7431e;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 115px;
+        border-block: 1px solid #c6c1b0;
+      }
+      .signal button {
+        flex: 1;
+        min-width: 135px;
+        text-align: left;
+        font-size: 14px;
+      }
+      .signal b {
+        display: block;
+        font:
+          600 12px ui-monospace,
+          monospace;
+      }
+      .readout {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 20px 0;
+      }
+      .readout div {
+        border-bottom: 1px solid #c6c1b0;
+        padding: 8px 0;
+      }
+      .readout small {
+        display: block;
+        color: #696b5e;
+      }
+      .readout output {
+        font-family: ui-monospace, monospace;
+      }
+      #stages {
+        height: 130px;
+      }
+      .details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      pre {
+        background: #e9e5d8;
+        padding: 16px;
+        overflow: auto;
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+      }
+      a {
+        color: #89401f;
+      }
+      summary {
+        cursor: pointer;
+      }
+      table {
+        border-collapse: collapse;
+        font:
+          12px ui-monospace,
+          monospace;
+        width: 100%;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 6px;
+        border-bottom: 1px solid #ccc7b8;
+      }
+      #commands {
+        max-height: 220px;
+        overflow: auto;
+      }
+      .caption {
+        font-size: 13px;
+        color: #696b5e;
+      }
+      #error {
+        color: #a7431e;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 16px;
+        }
+        .details {
+          grid-template-columns: 1fr;
+        }
+        .readout {
+          grid-template-columns: 1fr 1fr;
+        }
+        .signal button {
+          min-width: 110px;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        max-width: 1500px;
+      }
+      .workspace-tabs {
+        display: flex;
+        gap: 10px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #c6c1b0;
+        margin-bottom: 24px;
+      }
+      .device-layout {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 28px;
+      }
+      #device-model {
+        height: 500px;
+        width: 100%;
+        cursor: grab;
+      }
+      #device-model canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .device-tools {
+        display: flex;
+        justify-content: space-between;
+      }
+      #device-selection {
+        font-size: 14px;
+        min-height: 42px;
+      }
+      #live-renode {
+        width: 100%;
+        height: 75vh;
+        min-height: 500px;
+        border: 1px solid #c6c1b0;
+      }
+      @media (max-width: 760px) {
+        .device-layout {
+          grid-template-columns: 1fr;
+        }
+        #device-model {
+          height: 390px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="workspace-tabs" aria-label="Renode workspaces">
+      <a class="button" href="http://127.0.0.1:5334/">Open the 3D board in Renode ↗</a>
+      <button id="device-view" aria-pressed="true">
+        Device and signal path
+      </button>
+      <button id="live-view" aria-pressed="false">Live Renode UI</button>
+    </nav>
+    <section id="live-workspace" hidden>
+      <h1>Renode’s live simulation interface</h1>
+      <p>
+        The official Antmicro interface connects to Renode running on this
+        computer. Its Monitor can inspect and step the TI speech workbench.
+      </p>
+      <p>
+        <a href="http://127.0.0.1:5334/" target="_blank" rel="noopener"
+          >Open the official Renode UI in its own tab</a
+        >
+      </p>
+      <iframe
+        id="live-renode"
+        title="Official Antmicro Renode UI"
+        loading="lazy"
+      ></iframe>
+    </section>
+    <section id="device-workspace">
+      <p class="eyebrow">Recorded Renode execution · TI LPC inspection bench</p>
+      <h1>Inside the Speak &amp; Spell.</h1>
+      <p>
+        Connect the live device, play a phrase and inspect the speech-chip
+        state. Open the case and select a component to follow its role in
+        producing sound. A recorded HOUSE execution is available before
+        connecting.
+      </p>
+      <section id="live-controls" aria-label="Live Renode device controls">
+        <div class="live-toolbar">
+          <button data-connect>Connect live device</button>
+          <select aria-label="Live speech phrase" disabled>
+            <option value="house">house</option>
+          </select>
+          <button data-live-play data-requires-live disabled>Run live</button>
+          <button data-live-reset data-requires-live disabled>
+            Reset phrase
+          </button>
+          <button data-step="25" data-requires-live disabled>
+            Step 25 samples
+          </button>
+          <button data-step="200" data-requires-live disabled>
+            Step one frame
+          </button>
+        </div>
+        <p data-live-status>
+          Connect to control the running Renode speech device from this 3D view.
+        </p>
+        <p class="caption">
+          Live controls currently supply the speech-chip commands from this
+          workbench. Original controller firmware integration is in progress.
+        </p>
+      </section>
+      <div class="device-layout">
+        <div class="device-visual">
+          <div id="device-model" aria-label="3D Speak and Spell hardware"></div>
+          <div class="device-tools">
+            <button id="device-case">Close case</button
+            ><button id="device-reset">Reset view</button>
+          </div>
+          <p id="device-selection">
+            Rotate the device and select a chip to inspect its role.
+          </p>
+          <p id="device-sample" class="caption">
+            The component view follows the exported Renode execution.
+          </p>
+          <p class="caption">
+            Schematic component placement. The controller is shown for context.
+            The speech calculation and packed ROM data are implemented in the
+            Renode workbench.
+          </p>
+        </div>
+        <div class="trace-overview">
+          <div class="transport">
+            <button id="play" disabled>Play HOUSE</button
+            ><button id="previous" aria-label="Previous parameter step">
+              ←</button
+            ><input
+              id="position"
+              aria-label="Speech sample position"
+              type="range"
+              min="0"
+              max="1"
+              value="0"
+              step="1"
+            /><button id="next" aria-label="Next parameter step">→</button
+            ><output id="time">Loading…</output>
+          </div>
+          <audio id="sound" preload="auto" src="house.wav"></audio>
+          <canvas
+            id="wave"
+            width="1000"
+            height="115"
+            aria-label="Speech waveform and current sample"
+          ></canvas>
+          <div class="signal" aria-label="Select a stage to inspect">
+            <button data-stage="pins" aria-pressed="true">
+              <b>CTL + PDC</b>Command pins</button
+            ><button data-stage="rom" aria-pressed="false">
+              <b>TMC0351 / TMC0352</b>Speech ROM</button
+            ><button data-stage="filter" aria-pressed="false">
+              <b>TMC0281</b>Lattice calculation</button
+            ><button data-stage="output" aria-pressed="false">
+              <b>SPK1 / SPK2</b>Speaker output
+            </button>
+          </div>
+          <div class="readout">
+            <div>
+              <small>Sample at 8 kHz</small><output id="sample">—</output>
+            </div>
+            <div>
+              <small>ROM bit position</small><output id="rom-bit">—</output>
+            </div>
+            <div>
+              <small>Energy parameter</small><output id="energy">—</output>
+            </div>
+            <div>
+              <small>Pitch period in samples</small
+              ><output id="pitch">—</output>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="details">
+        <section>
+          <h2 id="stage-title">Command pins</h2>
+          <p id="explanation"></p>
+          <pre id="code"></pre>
+        </section>
+        <section>
+          <h2>Ten reflection coefficients</h2>
+          <canvas
+            id="stages"
+            width="500"
+            height="130"
+            aria-label="Ten signed lattice reflection coefficients"
+          ></canvas>
+          <pre id="state"></pre>
+        </section>
+      </div>
+      <details>
+        <summary>Inspect the command transitions sent into Renode</summary>
+        <p>
+          Each LOAD ADDRESS command is followed by an address nibble. SPEAK is
+          0xA and is accepted on PDC’s falling edge.
+        </p>
+        <div id="commands"></div>
+      </details>
+      <p class="caption">
+        The recorded example replays measured execution, with one visible state
+        every 25 samples. The C# calculation matches the webpage’s existing
+        signal renderer. Its interpolation scheduler is simplified. The TMC0271
+        controller CPU, original firmware and master-clock pin timing remain to
+        be implemented.
+      </p>
+      <p>
+        <a
+          href="https://github.com/renode/renode"
+          target="_blank"
+          rel="noopener"
+          >Renode source</a
+        >
+        ·
+        <a
+          href="https://github.com/mamedev/mame/blob/master/src/devices/sound/tms5110.cpp"
+          target="_blank"
+          rel="noopener"
+          >MAME speech-chip implementation</a
+        >
+        ·
+        <a
+          href="https://patents.google.com/patent/US4189779A/en"
+          target="_blank"
+          rel="noopener"
+          >TI patent and circuit diagrams</a
+        >
+      </p>
+      <p id="error" role="alert"></p>
+    </section>
+    <script type="module" src="device.js"></script>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const sound = $("sound");
+      function workspace(live) {
+        notifyInteraction();
+        sound.pause();
+        window.dispatchEvent(new Event("renode-stop-live"));
+        $("live-workspace").hidden = !live;
+        $("device-workspace").hidden = live;
+        $("device-view").setAttribute("aria-pressed", String(!live));
+        $("live-view").setAttribute("aria-pressed", String(live));
+        if (live && !$("live-renode").src)
+          $("live-renode").src = "http://127.0.0.1:5334/";
+      }
+      $("device-view").onclick = () => workspace(false);
+      $("live-view").onclick = () => workspace(true);
+      function notifyInteraction() {
+        if (window.parent !== window) {
+          window.parent.postMessage(
+            { type: "laboratory-interaction" },
+            location.origin,
+          );
+        }
+      }
+      window.addEventListener("message", (event) => {
+        if (event.source !== window.parent || event.origin !== location.origin)
+          return;
+        if (event.data?.type === "laboratory-stop") {
+          sound.pause();
+          window.dispatchEvent(new Event("renode-stop-live"));
+        }
+      });
+      let recordedData;
+      let data,
+        index = 0;
+      const descriptions = {
+        pins: {
+          title: "Command pins",
+          text: "The host writes the four CTL pins, then pulses PDC. On the falling edge, the speech peripheral accepts the command. The test bench supplies these transitions while the historical controller awaits implementation.",
+          code: "CTL = 0xA  // SPEAK\nPDC = 1\nPDC = 0    // falling edge accepts command",
+        },
+        rom: {
+          title: "Speech ROM",
+          text: "The serial stream supplies an energy index, a repeat flag, pitch, and reflection coefficients. Bits are read from the low bit of each stored byte. Silence needs only four bits.",
+          code: "energy = readBits(4)\nrepeat = readBits(1)\npitch  = readBits(5)\nK[]    = read variable-width fields",
+        },
+        filter: {
+          title: "TMC0281 lattice calculation",
+          text: "A repeating chirp or noise enters ten fixed-point stages. Each reflection coefficient changes how a stored sample contributes to the next output. The values at right come from Renode’s C# calculation.",
+          code: "u[10] = multiply(energy, excitation << 6)\nu[k] = u[k+1] - multiply(K[k], memory[k])\nmemory[k] = memory[k-1]\n          + multiply(K[k-1], u[k-1])",
+        },
+        output: {
+          title: "Speaker output",
+          text: "The calculation saturates to the chip-family output range and discards its four low bits before expanding to a 16-bit audio sample. A WAV records those samples at 8,000 per second.",
+          code: "clipped = clamp(lattice, -2048, 2047) & ~15\nPCM = expandOutputBits(clipped)\n8,000 samples = one second",
+        },
+      };
+      function showStage(name) {
+        const d = descriptions[name];
+        window.dispatchEvent(
+          new CustomEvent("renode-stage", { detail: { stage: name } }),
+        );
+        $("stage-title").textContent = d.title;
+        $("explanation").textContent = d.text;
+        $("code").textContent = d.code;
+        document
+          .querySelectorAll("[data-stage]")
+          .forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.dataset.stage === name)),
+          );
+      }
+      function draw() {
+        if (!data) return;
+        const s = data.states[index];
+        window.dispatchEvent(new CustomEvent("renode-frame", { detail: s }));
+        $("position").value = index;
+        $("sample").textContent = s.sample;
+        $("rom-bit").textContent = s.rom_bit;
+        $("energy").textContent = s.energy;
+        $("pitch").textContent = s.pitch;
+        $("time").textContent =
+          (s.sample / 8000).toFixed(3) +
+          " s / " +
+          (data.sampleCount / 8000).toFixed(3) +
+          " s";
+        $("state").textContent =
+          "Excitation  " +
+          s.excitation +
+          "\nLattice     " +
+          s.lattice +
+          "\nPCM16       " +
+          s.pcm16 +
+          "\nForward u   " +
+          Array.from({ length: 11 }, (_, i) => s["u" + i]).join(", ") +
+          "\nMemory x    " +
+          Array.from({ length: 10 }, (_, i) => s["x" + i]).join(", ");
+        let c = $("wave").getContext("2d");
+        c.clearRect(0, 0, 1000, 115);
+        c.strokeStyle = "#727b69";
+        c.beginPath();
+        data.waveform.forEach((v, i) => {
+          const x = (i / (data.waveform.length - 1)) * 1000,
+            y = 57 - (v / 32768) * 48;
+          i ? c.lineTo(x, y) : c.moveTo(x, y);
+        });
+        c.stroke();
+        c.strokeStyle = "#a7431e";
+        c.beginPath();
+        c.moveTo((s.sample / data.sampleCount) * 1000, 0);
+        c.lineTo((s.sample / data.sampleCount) * 1000, 115);
+        c.stroke();
+        c = $("stages").getContext("2d");
+        c.clearRect(0, 0, 500, 130);
+        c.fillStyle = "#a7431e";
+        c.font = "12px system-ui";
+        for (let i = 0; i < 10; i++) {
+          const v = s["k" + (i + 1)] / 512;
+          c.fillRect(i * 50 + 8, 62, 32, -v * 54);
+          c.fillText("K" + (i + 1), i * 50 + 14, 122);
+        }
+        c.strokeStyle = "#999";
+        c.beginPath();
+        c.moveTo(0, 62);
+        c.lineTo(500, 62);
+        c.stroke();
+      }
+      function select(next) {
+        notifyInteraction();
+        sound.pause();
+        index = Math.max(0, Math.min(data.states.length - 1, next));
+        sound.currentTime = data.states[index].sample / 8000;
+        draw();
+      }
+      $("play").onclick = async () => {
+        if (sound.paused) {
+          if (sound.ended) sound.currentTime = 0;
+          try {
+            await sound.play();
+          } catch (e) {
+            $("error").textContent = e.message;
+          }
+        } else sound.pause();
+      };
+      sound.onplay = () => {
+        notifyInteraction();
+        $("play").textContent = "Pause";
+      };
+      sound.onpause = () => {
+        $("play").textContent = sound.ended ? "Replay HOUSE" : "Resume HOUSE";
+      };
+      sound.ontimeupdate = () => {
+        index = Math.min(
+          data.states.length - 1,
+          Math.floor((sound.currentTime * 8000) / 25),
+        );
+        draw();
+      };
+      $("position").oninput = (e) => select(Number(e.target.value));
+      $("previous").onclick = () => data && select(index - 1);
+      $("next").onclick = () => data && select(index + 1);
+      document.querySelectorAll("[data-stage]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            notifyInteraction();
+            showStage(b.dataset.stage);
+          }),
+      );
+      window.addEventListener("renode-stage-select", (event) => {
+        notifyInteraction();
+        showStage(event.detail.stage);
+      });
+      const recordingLabel = document.querySelector(".eyebrow").textContent;
+      let liveWaveform = [];
+      window.addEventListener("renode-live-connected", () => {
+        sound.pause();
+        document.querySelector(".eyebrow").textContent =
+          "Live Renode execution · TI speech workbench";
+      });
+      window.addEventListener("renode-live-state", (event) => {
+        const state = event.detail;
+        if (state.pcm.length) liveWaveform = state.pcm;
+        data = {
+          states: [state],
+          waveform: liveWaveform,
+          sampleCount: Math.max(1, state.sample),
+        };
+        index = 0;
+        draw();
+      });
+      window.addEventListener("renode-live-disconnected", () => {
+        document.querySelector(".eyebrow").textContent = recordingLabel;
+        if (recordedData) {
+          data = recordedData;
+          index = 0;
+          draw();
+        }
+      });
+      showStage("pins");
+      try {
+        const response = await fetch("trace.json");
+        if (!response.ok) throw Error("Trace could not load");
+        data = await response.json();
+        recordedData = data;
+        $("position").max = data.states.length - 1;
+        $("play").disabled = false;
+        $("commands").innerHTML =
+          "<table><thead><tr><th>Event</th><th>CTL</th><th>PDC</th><th>ROM bit</th></tr></thead><tbody>" +
+          data.commands
+            .map(
+              (c) =>
+                "<tr><td>" +
+                c.event +
+                "</td><td>0x" +
+                c.ctl.toString(16).toUpperCase() +
+                "</td><td>" +
+                c.pdc +
+                "</td><td>" +
+                c.rom_bit +
+                "</td></tr>",
+            )
+            .join("") +
+          "</tbody></table>";
+        draw();
+      } catch (e) {
+        $("error").textContent = e.message;
+      }
+    </script>
+  </body>
+</html>
